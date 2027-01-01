@@ -25,6 +25,7 @@ data class ProxyConfig(
     val statusBind: String,
     val statusPort: Int,
     val onlineFileEnabled: Boolean,
+    val consoleToken: String,
 ) {
     fun moved(): Component = Component.text(movedMessage, NamedTextColor.YELLOW)
     fun returning(): Component = Component.text(returningMessage, NamedTextColor.GREEN)
@@ -63,6 +64,8 @@ status-bind=0.0.0.0
 status-port=18089
 # online.txt へ人数を書き続けるか。ステータスエンドポイントへの移行が終わるまでは有効にする
 online-file-enabled=true
+# TORO のコネクタ (crime-buster) が Velocity のコンソールコマンドを実行するための、認証付きの内部コンソールエンドポイント (POST /console。ステータスエンドポイントと同じポート) を有効にする合言葉。リクエストの X-Console-Token ヘッダーがこの値と一致したときだけ実行する。空ならエンドポイントは無効 (404)。コマンドの許可の方針は持たず、認可と監査は呼び出し側が担う。値は秘密として扱い、内部ネットワークの外へ公開しない
+console-token=
 """
 
         fun load(dir: Path): ProxyConfig {
@@ -103,6 +106,7 @@ online-file-enabled=true
                 statusBind = str("status-bind").ifEmpty { "0.0.0.0" },
                 statusPort = (str("status-port").toIntOrNull() ?: 18089).coerceIn(1, 65535),
                 onlineFileEnabled = bool("online-file-enabled", true),
+                consoleToken = str("console-token"),
             )
         }
     }

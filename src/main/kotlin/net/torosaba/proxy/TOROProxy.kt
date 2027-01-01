@@ -32,8 +32,12 @@ class TOROProxy @Inject constructor(
             proxy.scheduler.buildTask(this, Runnable { writeOnline() }).repeat(10, TimeUnit.SECONDS).schedule()
         }
         if (config.statusEnabled) {
-            statusServer = StatusServer(logger, config.statusBind, config.statusPort) { proxy.playerCount }
+            statusServer = StatusServer(
+                logger, config.statusBind, config.statusPort, { proxy.playerCount },
+                config.consoleToken,
+            ) { source, command -> proxy.commandManager.executeAsync(source, command) }
                 .also { it.start() }
+            if (config.consoleToken.isNotEmpty()) logger.info("内部コンソールエンドポイント (POST /console) を有効にしました")
         }
         if (config.clientsEndpoint.isNotEmpty() && config.clientsToken.isNotEmpty()) {
             val reporter = ClientReporter(proxy, logger, config, this)
